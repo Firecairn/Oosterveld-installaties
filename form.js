@@ -44,17 +44,17 @@ var F=[
 {k:"Keuken",t:"r",o:["Nieuwe keuken wordt geplaatst","Keuken blijft, alleen aansluiten","Weet ik niet"],f:"l",w:"Loodgieterwerk:Keuken"},
 {k:"Foto's of video",s:"Foto's",t:"f"},
 {k:"Opmerkingen of extra wensen",s:"Opmerkingen",t:"a"},
-{k:"Woonplaats",t:"x"},{k:"Naam",t:"x"},{k:"Telefoonnummer",s:"Telefoon",t:"x"},{k:"E-mailadres",s:"E-mail",t:"x"}
+{k:"Straat en huisnummer",s:"Adres",t:"x"},{k:"Postcode",t:"x"},{k:"Woonplaats",t:"x"},{k:"Naam",t:"x"},{k:"Telefoonnummer",s:"Telefoon",t:"x"},{k:"E-mailadres",s:"E-mail",t:"x"}
 ];
 var C=document.getElementById("fields"),SM=document.getElementById("sum"),MG=document.getElementById("msg");
 F.forEach(function(f,i){
-var h='<div class="fg" data-f="'+(f.f||"")+'" data-w="'+(f.w||"")+'" data-k="'+(f.s||f.k)+'" data-t="'+f.t+'"><div class="fl">'+f.k+(["Project","Woonplaats","Naam","Telefoonnummer","E-mailadres","Foto's of video"].indexOf(f.k)>=0?'<span aria-hidden="true" style="color:var(--or)"> *</span>':'')+'</div>';
+var h='<div class="fg" data-f="'+(f.f||"")+'" data-w="'+(f.w||"")+'" data-k="'+(f.s||f.k)+'" data-t="'+f.t+'"><div class="fl">'+f.k+(["Project","Straat en huisnummer","Postcode","Woonplaats","Naam","Telefoonnummer","E-mailadres","Foto's of video"].indexOf(f.k)>=0?'<span aria-hidden="true" style="color:var(--or)"> *</span>':'')+'</div>';
 if(f.t=="r"||f.t=="m"){f.o.forEach(function(o){h+='<label class="chip"><input type="'+(f.t=="r"?"radio":"checkbox")+'" name="f'+i+'" value="'+o+'"><span>'+o+'</span></label>'})}
 else if(f.t=="d"){h+='<div class="dim"><input type="number" step="any" min="0" inputmode="decimal" aria-label="Lengte" placeholder="Lengte"><span>×</span><input type="number" step="any" min="0" inputmode="decimal" aria-label="Breedte" placeholder="Breedte"><span>×</span><input type="number" step="any" min="0" inputmode="decimal" aria-label="Hoogte" placeholder="Hoogte"></div>'}
 else if(f.t=="n"){h+='<div class="dim"><input type="number" min="0" step="1" inputmode="numeric" aria-label="'+f.k+'" placeholder="Aantal"></div>'}
 else if(f.t=="f"){h+='<p class="ftip" id="ftip">Voeg minimaal één foto of een korte video toe. Daarmee kunnen we vaak al een richtprijs geven zonder eerst langs te komen.</p><label class="fbtn"><input id="fin" type="file" accept="image/*,video/*" multiple><span>Foto\'s of video toevoegen</span></label><div class="fthumbs" id="fthumbs"></div><p class="fnote" id="fnote">Maximaal 6 foto\'s. Van een video nemen we een paar beelden.</p>'}
 else if(f.t=="a"){h+='<textarea rows="3" placeholder="Omschrijf kort wat je wilt laten doen, of geef extra wensen door"></textarea>'}
-else{h+='<input type="'+(f.k=="Telefoonnummer"?"tel":(f.s=="E-mail"?"email":"text"))+'" aria-label="'+f.k+'"'+(f.s=="E-mail"?' autocomplete="email"':'')+'>'}
+else{h+='<input type="'+(f.k=="Telefoonnummer"?"tel":(f.s=="E-mail"?"email":"text"))+'" aria-label="'+f.k+'"'+(f.s=="E-mail"?' autocomplete="email"':f.s=="Adres"?' autocomplete="street-address"':f.k=="Postcode"?' autocomplete="postal-code"':f.k=="Woonplaats"?' autocomplete="address-level2"':f.k=="Naam"?' autocomplete="name"':'')+'>'}
 C.insertAdjacentHTML("beforeend",h+"</div>")});
 function proj(){var c=C.querySelector('[name=f0]:checked');return c?P[c.value]:""}
 function val(g){var t=g.dataset.t;
@@ -74,7 +74,7 @@ return L.length>1?L.join("\n"):"Nog niets ingevuld."}
 function upd(){SM.textContent=build()}
 C.addEventListener("input",upd);C.addEventListener("change",upd);upd();
 (function(){try{var q=new URLSearchParams(location.search).get("project"),M={badkamer:"Badkamer",toilet:"Toilet",elektra:"Elektrawerk",zonnepanelen:"Zonnepanelen",accu:"Accu installatie",loodgieter:"Loodgieterwerk"};if(q&&M[q]){var el=C.querySelector('[name=f0][value="'+M[q]+'"]');if(el){el.checked=true;upd()}}}catch(e){}})();
-function ok(){var t=build(),need=[];["Project","Woonplaats","Naam","Telefoon","E-mail"].forEach(function(k){if(t.indexOf(k+": ")<0)need.push(k)});
+function ok(){var t=build(),need=[];[["Project","Project"],["Adres","Straat en huisnummer"],["Postcode","Postcode"],["Woonplaats","Woonplaats"],["Naam","Naam"],["Telefoon","Telefoon"],["E-mail","E-mail"]].forEach(function(k){if(t.indexOf("\n"+k[0]+": ")<0)need.push(k[1])});
 if(need.length){MG.textContent="Vul nog in: "+need.join(", ")+".";return null}
 if(!FOTO.length){MG.textContent="Voeg minimaal één foto of korte video toe.";var fi=document.getElementById("fin");if(fi&&fi.parentNode&&fi.parentNode.scrollIntoView)fi.parentNode.scrollIntoView({block:"center",behavior:"smooth"});return null}
 var em=(t.match(/E-mail: (.*)/)||[])[1]||"";if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){MG.textContent="Vul een geldig e-mailadres in.";return null}MG.textContent="";return t}

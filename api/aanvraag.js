@@ -50,6 +50,9 @@ module.exports = async (req, res) => {
     if (!velden[k]) return res.status(422).json({ ok: false, fout: 'Ontbrekend veld: ' + k });
   }
   if (velden['E-mail'].length > 254 || !MAIL.test(velden['E-mail'])) return res.status(422).json({ ok: false, fout: 'Ongeldig e-mailadres' });
+  // Adres en postcode vragen we sinds december; een oude, nog geopende pagina stuurt ze niet mee en blijft gewoon werken.
+  const postcode = (velden.Postcode || '').toUpperCase().replace(/^(\d{4})\s*([A-Z]{2})$/, '$1 $2');
+  const werkadres = [velden.Adres, [postcode, velden.Woonplaats].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const tekst = clean(d.tekst, 6000);
   const fotos = leesFotos(d.fotos);
   if (!fotos.length) return res.status(422).json({ ok: false, fout: 'Voeg minimaal één foto of video toe' });
@@ -57,7 +60,9 @@ module.exports = async (req, res) => {
   if (fotos.length) { try { analyse = await analyseer(fotos, velden); } catch (e) { console.error('Foto-analyse mislukt', e.message); } }
   const fotoTekst = fotos.length ? `\n\nFOTO'S: ${fotos.length} beeld(en) meegestuurd${fotos.some((f) => f.bron === 'video') ? ' (deels uit een video)' : ''}, zie de bijlagen in de mail.${analyse ? '\n\n' + analyse : ''}` : '';
   const email = velden['E-mail'];
-  const onderwerp = `Nieuwe offerte-aanvraag: ${velden.Project} – ${velden.Woonplaats} – ${velden.Naam}`.replace(/\s+/g, ' ');
+  const onderwerp = `Nieuwe offerte-aanvraag: ${velden.Project} – ${velden.Adres ? velden.Adres + ', ' : ''}${velden.Woonplaats} – ${velden.Naam}`.replace(/\s+/g, ' ');
+  // Bovenaan de mail: wie en waar, met een kaartlink, zodat Oosterveld meteen ziet waar het werk is.
+  const kop = [`WERKADRES: ${werkadres}`, werkadres ? `Kaart: https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(werkadres)}` : '', `Klant: ${velden.Naam}`, `Telefoon: ${velden.Telefoon}`, `E-mail: ${email}`].filter(Boolean).join('\n');
   const tijd = new Date().toLocaleString('nl-NL', { timeZone: 'Europe/Amsterdam' });
 
   let verzonden = false;
@@ -68,7 +73,7 @@ module.exports = async (req, res) => {
       body: JSON.stringify({
         from: 'Oosterveld website <' + process.env.FROM_EMAIL + '>',
         to: [process.env.TO_EMAIL], reply_to: email, subject: onderwerp,
-        text: `${tekst}${fotoTekst}\n\n--\nOntvangen via oosterveldinstallaties.nl op ${tijd}\n`,
+        text: `${kop}\n\n${'-'.repeat(30)}\n${tekst}${fotoTekst}\n\n--\nOntvangen via oosterveldinstallaties.nl op ${tijd}\n`,
         ...(fotos.length ? { attachments: fotos.map((f, i) => ({ filename: `${f.bron}-${i + 1}.jpg`, content: f.buf.toString('base64') })) } : {}),
       }),
     });
