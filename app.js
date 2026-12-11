@@ -35,14 +35,16 @@ if(pp){if(!auto||calm){user=true}pp.onclick=function(){user=!user;held=0;setPP()
 if(nx)nx.onclick=function(){next();if(!rv){stop()}else{play()}};if(pv)pv.onclick=function(){prev();if(!rv){stop()}else{play()}};
 tr.addEventListener("scroll",function(){requestAnimationFrame(mark)},{passive:true});
 tr.addEventListener("keydown",function(e){if(e.key=="ArrowRight"){next();e.preventDefault()}if(e.key=="ArrowLeft"){prev();e.preventDefault()}if(e.key=="Home"){go(0);e.preventDefault()}if(e.key=="End"){go(pg-1);e.preventDefault()}});
-["mouseenter","focusin"].forEach(function(e){sl.addEventListener(e,function(){held=1;stop()})});
-["mouseleave","focusout"].forEach(function(e){sl.addEventListener(e,function(){held=0;play()})});
-sl.addEventListener("touchstart",function(){user=true;stop();setPP()},{passive:true});
+var hov=matchMedia("(hover: hover) and (pointer: fine)").matches,rt;
+function pause(ms){held=1;stop();clearTimeout(rt);if(ms)rt=setTimeout(function(){held=0;play()},ms)}
+if(hov){sl.addEventListener("mouseenter",function(){pause()});sl.addEventListener("mouseleave",function(){held=0;play()})}
+sl.addEventListener("focusin",function(e){try{if(e.target.matches(":focus-visible"))pause()}catch(_){}});sl.addEventListener("focusout",function(){if(!hov||!sl.matches(":hover")){held=0;play()}});
+sl.addEventListener("touchstart",function(){pause()},{passive:true});sl.addEventListener("touchend",function(){pause(9000)},{passive:true});sl.addEventListener("touchcancel",function(){pause(9000)},{passive:true});
 if("IntersectionObserver" in window){new IntersectionObserver(function(en){vis=en[0].isIntersecting;vis?play():stop()},{threshold:.25}).observe(sl)}
 if(rv){var dx=0,x0=0,s0=0,dn=false;
  tr.addEventListener("pointerdown",function(e){if(e.pointerType!="mouse"||e.button)return;dn=true;dx=0;x0=e.clientX;s0=tr.scrollLeft;tr.classList.add("drag");try{tr.setPointerCapture(e.pointerId)}catch(_){}});
  tr.addEventListener("pointermove",function(e){if(!dn)return;dx=e.clientX-x0;tr.scrollLeft=s0-dx});
- function up(){if(!dn)return;dn=false;tr.classList.remove("drag");user=true;stop();setPP();go(Math.round(tr.scrollLeft/st()))}
+ function up(){if(!dn)return;dn=false;tr.classList.remove("drag");pause(9000);go(Math.round(tr.scrollLeft/st()))}
  tr.addEventListener("pointerup",up);tr.addEventListener("pointercancel",up);tr.addEventListener("dragstart",function(e){e.preventDefault()})}
 var rz;addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(build,120)});sl._rb=build;build()}
 document.querySelectorAll(".sl").forEach(slider);
