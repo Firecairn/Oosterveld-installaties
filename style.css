@@ -413,3 +413,4 @@ section{padding:54px 0}.hero{padding:44px 0 56px}.hero.sm{padding:40px 0 48px}.h
 .pgrid figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 12px;color:#fff;font-weight:700;font-size:.92rem;background:linear-gradient(transparent,rgba(0,0,0,.7))}
 @media(max-width:559px){.pgrid{grid-template-columns:1fr 1fr;gap:10px}.pgrid figcaption{font-size:.78rem;padding:20px 10px 9px}}
 a.card.kbc h3,a.card.kbc p,a.card.kbc .kbt{text-align:left!important}
+.faqw:not(:has(.faqhelp)){display:block}.faqw:not(:has(.faqhelp)) .faq{max-width:820px}
