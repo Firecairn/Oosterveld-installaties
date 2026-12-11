@@ -405,3 +405,11 @@ section{padding:54px 0}.hero{padding:44px 0 56px}.hero.sm{padding:40px 0 48px}.h
 @media(max-width:559px){a.card.kbc{display:flex;padding:18px}a.card.kbc .more{font-size:.9rem}a.card.kbc .more:after{content:none}}
 .kbc,.kbc h3,.kbc p{text-align:left}
 .kbc .more{align-self:flex-start;text-align:left!important}.prose a.btn{color:var(--ink);text-decoration:none}
+/* fotoraster projecten */
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:16px}
+.pgrid figure{margin:0;border-radius:14px;overflow:hidden;background:#eee;position:relative;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.pgrid img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;transition:transform .5s}
+.pgrid figure:hover img{transform:scale(1.03)}
+.pgrid figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 12px;color:#fff;font-weight:700;font-size:.92rem;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+@media(max-width:559px){.pgrid{grid-template-columns:1fr 1fr;gap:10px}.pgrid figcaption{font-size:.78rem;padding:20px 10px 9px}}
+a.card.kbc h3,a.card.kbc p,a.card.kbc .kbt{text-align:left!important}
