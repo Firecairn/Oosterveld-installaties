@@ -29,9 +29,9 @@ function go(n){tr.scrollTo({left:Math.max(0,Math.min(n,pg-1))*st(),behavior:calm
 function next(){tr.scrollLeft>=mx()-4?go(0):go(idx()+1)}
 function prev(){tr.scrollLeft<=4?go(pg-1):go(idx()-1)}
 function stop(){clearInterval(tm);tm=0}
-function play(){stop();if(!auto||calm||pg<2||!vis||held||user)return;tm=setInterval(next,rv?6500:5500)}
+function play(){stop();if(!auto||(calm&&!rv)||pg<2||!vis||held||user)return;tm=setInterval(next,rv?6500:5500)}
 function setPP(){if(!pp)return;var off=user||held===2;pp.setAttribute("aria-pressed",off?"true":"false");pp.setAttribute("aria-label",off?"Automatisch doorlopen hervatten":"Automatisch doorlopen pauzeren");pp.firstChild.textContent=off?"▶":"❚❚"}
-if(pp){if(!auto||calm){user=true}pp.onclick=function(){user=!user;held=0;setPP();user?stop():play()};setPP()}
+if(pp){if(!auto||(calm&&!rv)){user=true}pp.onclick=function(){user=!user;held=0;setPP();user?stop():play()};setPP()}
 if(nx)nx.onclick=function(){next();if(!rv){stop()}else{play()}};if(pv)pv.onclick=function(){prev();if(!rv){stop()}else{play()}};
 tr.addEventListener("scroll",function(){requestAnimationFrame(mark)},{passive:true});
 tr.addEventListener("keydown",function(e){if(e.key=="ArrowRight"){next();e.preventDefault()}if(e.key=="ArrowLeft"){prev();e.preventDefault()}if(e.key=="Home"){go(0);e.preventDefault()}if(e.key=="End"){go(pg-1);e.preventDefault()}});
@@ -46,7 +46,7 @@ if(rv){var dx=0,x0=0,s0=0,dn=false;
  tr.addEventListener("pointermove",function(e){if(!dn)return;dx=e.clientX-x0;tr.scrollLeft=s0-dx});
  function up(){if(!dn)return;dn=false;tr.classList.remove("drag");pause(9000);go(Math.round(tr.scrollLeft/st()))}
  tr.addEventListener("pointerup",up);tr.addEventListener("pointercancel",up);tr.addEventListener("dragstart",function(e){e.preventDefault()})}
-var rz;addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(build,120)});sl._rb=build;build()}
+var rz;addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){build();play()},120)});sl._rb=function(){build();play()};build();addEventListener("load",function(){build();play()})}
 document.querySelectorAll(".sl").forEach(slider);
 /* voor/na */
 document.querySelectorAll("[data-ba]").forEach(function(b){var stg=b.querySelector(".ba-stage"),r=b.querySelector(".ba-r"),v=b.querySelector(".ba-v");
